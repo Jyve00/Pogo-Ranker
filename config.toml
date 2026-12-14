@@ -1,0 +1,27 @@
+# pogo-ranker configuration
+# All hard rules live here; do not relax them.
+
+[pacing]
+min_delay_seconds = 1.5
+max_delay_seconds = 4.0
+max_pokemon_per_session = 100
+abort_hotkey = "escape"   # global hotkey: aborts immediately, no further input
+
+[window]
+# Window title pattern of the iPhone Mirroring window to target.
+title_pattern = "iPhone Mirroring"
+
+[data]
+cache_dir = "data"
+# Public PvPoke source for cached rankings (NOT a Niantic endpoint).
+# Rankings are fetched once and cached locally; offline thereafter.
+pvpoke_rankings_url = "https://pvpoke.com/rankings/all/1500/overall/"
+
+[export]
+output_dir = "export"
+filename_template = "great_league_rank_{date}.xlsx"
+
+[safety]
+read_only = true          # HARD RULE: never power up / evolve / transfer / trade / catch / spend
+no_gps_spoofing = true    # HARD RULE
+no_niantic_api = true     # HARD RULE: no network traffic to Niantic servers
