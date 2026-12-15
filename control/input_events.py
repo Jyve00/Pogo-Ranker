@@ -37,14 +37,18 @@ def random_delay() -> float:
 def send_click(x: float, y: float, button: str = "left") -> bool:
     """
     Send a click event at screen coordinates (x, y).
-    
+
+    x and y MUST be in POINTS (Quartz user-space), matching how kCGWindowBounds
+    reports window positions. On a retina display, device pixels are 2x points,
+    so convert with control.coordinate before calling this.
+
     Note: iPhone Mirroring translates clicks to single taps only.
-    
+
     Args:
-        x: X coordinate on screen
-        y: Y coordinate on screen
+        x: X coordinate in points
+        y: Y coordinate in points
         button: "left" or "right"
-    
+
     Returns True if event was sent successfully.
     """
     # Create event source
@@ -61,13 +65,13 @@ def send_click(x: float, y: float, button: str = "left") -> bool:
         return False
     
     # Create down event
-    down_event = Quartz.CGEventCreateMouseEvent(source, mouse_button, (x, y), Quartz.kCGMouseButtonLeft)
+    down_event = Quartz.CGEventCreateMouseEvent(source, mouse_button, (x, y), mouse_button)
     Quartz.CGEventPost(Quartz.kCGHIDEventTap, down_event)
     
     time.sleep(0.05)  # Brief pause between down and up
     
     # Create up event
-    up_event = Quartz.CGEventCreateMouseEvent(source, mouse_up, (x, y), Quartz.kCGMouseButtonLeft)
+    up_event = Quartz.CGEventCreateMouseEvent(source, mouse_up, (x, y), mouse_button)
     Quartz.CGEventPost(Quartz.kCGHIDEventTap, up_event)
     
     return True
@@ -206,6 +210,34 @@ def paced_swipe(x1: float, y1: float, x2: float, y2: float, duration: float = 0.
     time.sleep(delay)
     
     return send_swipe(x1, y1, x2, y2, duration)
+
+
+def send_click_window_rel(
+    rel_x: float, rel_y: float, window: dict, button: str = "left"
+) -> bool:
+    """
+    Send a click at a position relative to a window's top-left.
+
+    rel_x, rel_y are DEVICE PIXELS measured within a captured image of the
+    window. The window's absolute origin (window["x"], window["y"]) comes from
+    kCGWindowBounds in POINTS. This converts to an absolute screen POINT and
+    posts the event, keeping both units consistent (the fix for off-target
+    clicks on retina displays).
+
+    Returns True if the event was posted successfully.
+    """
+    from control.coordinate import (
+        display_scale,
+        window_rel_to_screen,
+        round_screen,
+    )
+
+    scale = display_scale()
+    abs_x, abs_y = window_rel_to_screen(
+        rel_x, rel_y, window["x"], window["y"], scale
+    )
+    px, py = round_screen(abs_x, abs_y)
+    return send_click(px, py, button)
 
 
 def test_input_events():

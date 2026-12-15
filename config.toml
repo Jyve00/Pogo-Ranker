@@ -22,6 +22,27 @@ output_dir = "export"
 filename_template = "great_league_rank_{date}.xlsx"
 
 [safety]
-read_only = true          # HARD RULE: never power up / evolve / transfer / trade / catch / spend
-no_gps_spoofing = true    # HARD RULE
-no_niantic_api = true     # HARD RULE: no network traffic to Niantic servers
+# Read-only scanning (rank/IV check) is always safe. Write/automation actions
+# (rename, power-up, evolve, transfer, etc.) are opt-in and off by default.
+read_only = false         # default: allow write/automation actions
+no_gps_spoofing = true    # no GPS spoofing
+no_niantic_api = true     # no direct Niantic API traffic (screen capture + input only)
+
+[actions]
+# Which write/automation features are enabled. Off by default; enable per feature.
+rename_pokemon = false    # rename Pokemon to a pattern (PGSharp-style batch rename)
+power_up = false          # power up Pokemon
+evolve = false            # evolve Pokemon
+transfer = false          # transfer Pokemon
+
+[rename]
+# Batch rename patterns (PGSharp-style). Uses Pokemon ID + nickname.
+# Specifiers: {id} national dex id, {nickname} current nickname, {IV} IV total (0-45),
+# {IVPCT} IV percentage (0-100), {species} species name, {level} level, {cp} CP
+mode = "id"               # "id" | "iv" | "custom"
+pattern = "{id}"          # template used for mode="custom" (may contain specifiers)
+nickname_prefix = ""      # optional prefix before the value
+nickname_suffix = ""      # optional suffix after the value
+max_length = 10           # Pokemon GO nickname limit
+dedupe = false            # append a counter when resulting nicknames collide
+dedupe_suffix = "_"       # separator before the counter

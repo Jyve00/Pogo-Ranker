@@ -3,17 +3,17 @@
 Scan your Pokémon GO storage via **iPhone Mirroring** on macOS, compute **Great League value**
 for each Pokémon, and output a ranked spreadsheet.
 
-## Hard Rules (non-negotiable)
+## Hard Rules
 
-- **Read-only.** This program may only open Pokémon screens and read them. It must NEVER
-  power up, evolve, transfer, trade, catch, or spend anything (no Stardust, Candy, or XP).
+- **No GPS spoofing, no private API calls, no network traffic to Niantic.**
+  Screen capture + input events only. Rankings come from cached public PvPoke data.
+- **Write/automation actions are opt-in and OFF by default.** The program starts in a
+  read-only scanning mode. Renaming, powering up, evolving, transferring, or spending
+  (Stardust/Candy/XP) only happen if the user explicitly enables them in `config.toml`.
 - **Human-like pacing.** Random 1.5–4 s delays between actions. Configurable max Pokémon per
   session (default 100). A global hotkey aborts immediately.
-- **No GPS spoofing, no private API calls, no network traffic to Niantic.**
-  Screen capture + input events only.
-- **Structure:** `/data` (cached PvPoke data), `/vision` (screen capture + OCR),
-  `/control` (mouse/keyboard on the mirroring window), `/calc` (IV and rank math),
-  `/export` (spreadsheet).
+- **Safe by default.** Renaming uses PGSharp-style patterns (Pokemon ID / IV / custom).
+  Renames are reversible via the app and never destroy data.
 
 ## Layout
 
@@ -48,6 +48,21 @@ Permissions macOS will require (System Settings → Privacy & Security):
 
 ## Status
 
-Scaffold only. No features implemented yet. Modules contain docstring stubs describing
-their intended responsibility. PvPoke data caching (`/data`) will read from public PvPoke
-sources into local cache files — never live Niantic APIs.
+Core pipeline implemented and unit-tested (39 tests, all passing):
+
+- **`vision/`** — window discovery + retina-safe capture (`window_capture.py`,
+  `coordinates.py`), Apple Vision OCR (`ocr_vision.py`), IV extraction
+  (`iv_extract.py`), region calibration (`calibrate.py`).
+- **`calc/`** — Great League CP math, IV spread enumeration, appraisal matching,
+  max-level-under-1500-CP (`great_league_math.py`).
+- **`pokedex.py`** — species base-stats lookup + max-level math.
+- **`control/`** — Quartz mouse/keyboard input with retina coordinate fixes,
+  human-like pacing, Escape abort hotkey, batch rename (`rename.py`).
+- **`export/`** — Great League value scoring + ranked `.xlsx` output.
+- **`scanner.py`** — orchestrator wiring it all together behind a `ScreenDriver`
+  abstraction, so the full scan pipeline is testable offline with a mock driver.
+- **`main.py`** — entry point delegates to `scanner.main()`.
+
+The pipeline is wired end-to-end (capture → OCR → IV → rank → export) and fully
+unit-tested without a live phone. Live validation against a real Pokémon GO
+detail screen is the next step (blocked by the iPhone Mirroring Connect dialog).

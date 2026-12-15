@@ -114,11 +114,12 @@ def capture_window(window_info: dict, output_path: Path) -> bool:
     width = window_info["width"]
     height = window_info["height"]
 
-    # screencapture -R x,y,width,height captures a rectangular region.
-    # On a retina display the capture is upscaled by the display scale factor,
-    # so we scale the rectangle to match the pixel dimensions we want.
+    # screencapture -R x,y,width,height captures a rectangular region in DEVICE
+    # PIXELS. On a retina display kCGWindowBounds reports POINTS, so we scale the
+    # rectangle up to pixel dimensions using the display scale factor.
     try:
-        scale = float(Quartz.CGDISPLAY_SCALE_FACTOR(Quartz.CGMainDisplayID()))
+        from control.coordinate import display_scale
+        scale = display_scale()
     except Exception:
         scale = 1.0
 

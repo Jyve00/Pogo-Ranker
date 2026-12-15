@@ -14,10 +14,7 @@ no GPS spoofing, no private API calls, no Niantic network traffic.
 
 from __future__ import annotations
 
-
-def main() -> None:
-    raise NotImplementedError("Scaffold only: scan/rank features are not built yet.")
-
+from scanner import main
 
 if __name__ == "__main__":
     main()
