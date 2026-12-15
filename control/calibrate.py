@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageTk
 import tkinter as tk
 from tkinter import Canvas
 
@@ -41,7 +41,7 @@ class RegionCalibrator:
         img = self.load_image()
         
         # Create Tkinter window
-        root = Tkinter.Tk()
+        root = tk.Tk()
         root.title("Region Calibration - Click to Define Regions")
         
         canvas = Canvas(root, width=img.width, height=img.height)
@@ -70,17 +70,17 @@ class RegionCalibrator:
         print(instructions)
         
         # Region selection buttons
-        button_frame = Tkinter.Frame(root)
+        button_frame = tk.Frame(root)
         button_frame.pack()
         
         region_names = ["cp", "name", "hp", "stardust_cost", "appraisal_button"]
         
         for region_name in region_names:
-            btn = Tkinter.Button(button_frame, text=region_name, 
+            btn = tk.Button(button_frame, text=region_name, 
                                 command=lambda rn=region_name: self.select_region(rn))
             btn.pack(side="left")
         
-        save_btn = Tkinter.Button(root, text="Save", command=self.save_regions)
+        save_btn = tk.Button(root, text="Save", command=self.save_regions)
         save_btn.pack()
         
         # Mouse binding for region selection
